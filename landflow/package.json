@@ -1,0 +1,32 @@
+{
+  "name": "landflow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm run api\" \"npm run web\"",
+    "api": "node --env-file-if-exists=.env apps/api/src/server.js",
+    "web": "vite apps/web",
+    "build": "vite build apps/web",
+    "test": "node --test tests/*.test.js",
+    "verify": "node scripts/check.js && npm test && npm run build",
+    "db:init": "node --env-file-if-exists=.env scripts/init.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.9",
+    "concurrently": "^10.1.0",
+    "express": "^5.3.0",
+    "lucide-react": "^1.94.0",
+    "pg": "^8.23.1",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

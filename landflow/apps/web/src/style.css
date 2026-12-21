@@ -1,0 +1,57 @@
+@import "tailwindcss";
+body {
+  background: #f5f7fa;
+  color: #172d46;
+  font: 14px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: auto;
+}
+.panel,
+select,
+input,
+.btn {
+  background: white;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.panel {
+  padding: 18px;
+  border-radius: 15px;
+  box-shadow: 0 2px 4px #10264b04;
+}
+h2 {
+  font-size: 16px;
+  font-weight: 650;
+}
+button:hover:not(:disabled) {
+  color: #00796c;
+  background-color: #ebfaf6;
+}
+td,
+th {
+  padding: 12px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #edf1f5;
+}
+th {
+  background: #f4f7fa;
+  color: #51627b;
+  font-weight: 500;
+}
+tr:hover {
+  background: #f7fbff;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
