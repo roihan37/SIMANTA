@@ -1,8 +1,12 @@
+import { installAuth } from "./auth.js";
 import express from "express";
 import { report } from "./modules/dashboard/report.js";
 import { period } from "../../../packages/contracts/index.js";
-export function app(db) {
+export function app(db, auth = null) {
   const a = express();
+  a.disable("x-powered-by");
+  a.use(express.json({ limit: "4kb" }));
+  installAuth(a, auth);
   a.get("/api/dashboard", async (req, res) => {
     const { mode, date } = req.query;
     try {
@@ -14,7 +18,8 @@ export function app(db) {
   });
   a.use((err, req, res, next) => {
     console.error(err.message);
-    res.status(500).json({ error: "Gagal memuat" });
+    const status = err.status === 400 || err.status === 413 ? err.status : 500;
+    res.status(status).json({ error: status === 500 ? "Gagal memuat" : "Permintaan tidak valid" });
   });
   return a;
 }

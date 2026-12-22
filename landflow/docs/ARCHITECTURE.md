@@ -1,25 +1,33 @@
-# Arsitektur LandFlow
+# Pembaruan implementasi SIMANTA — 22 Desember 2026
 
-Audit: 21 Desember 2026. Dokumen ini membedakan implementasi yang tersedia dari rancangan berikutnya. LandFlow saat ini adalah prototipe dashboard baca-saja untuk data sintetis KW 4, 5, dan 6. Rancangan produksi di bawah belum diimplementasikan dan tidak menjadi bukti kesiapan produksi.
+Satu package.json dan lockfile. Frontend React TypeScript/Vite/Tailwind menggunakan TanStack Query dan komponen Radix Tabs bergaya shadcn/ui. Satu dashboard/report/filter melayani enam tampilan tanpa menduplikasi perhitungan. Express menggunakan express-session untuk satu akun bersama; konfigurasi wajib untuk DATABASE_URL. PostgreSQL dan query histori tidak berubah. Sesi memori satu proses, restart mengakhiri sesi; belum cocok untuk deployment produksi. Folder placeholder dihapus; lapisan baru hanya dibuat bila diperlukan.
+
+Catatan audit sebelumnya dipertahankan di bawah sebagai baseline historis; pernyataan yang berbeda mengikuti pembaruan ini.
+
+---
+
+# Arsitektur SIMANTA
+
+Audit: 21 Desember 2026. Dokumen ini membedakan implementasi yang tersedia dari rancangan berikutnya. SIMANTA saat ini adalah prototipe dashboard baca-saja untuk data sintetis KW 4, 5, dan 6. Rancangan produksi di bawah belum diimplementasikan dan tidak menjadi bukti kesiapan produksi.
 
 Status fitur serta hasil verifikasi aktual ada di [PROJECT_STATUS.md](PROJECT_STATUS.md), urutan pekerjaan di [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), dan temuan beserta prioritasnya di [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md). Aturan domain tetap mengacu pada [WORKFLOW.md](WORKFLOW.md), kontrak angka pada [DASHBOARD.md](DASHBOARD.md), dan keputusan stack yang sudah dicatat pada [ADR 001](adr/001-stack.md).
 
 ## 1. Batas repositori dan paket aktual
 
-Pada lingkungan audit, root Git adalah direktori `SIMANTA/`, sedangkan paket aplikasi berada di `SIMANTA/landflow/`. Seluruh perintah npm dalam dokumentasi LandFlow harus dijalankan dari `landflow/`.
+Pada lingkungan audit, root Git adalah direktori `SIMANTA/`, sedangkan paket aplikasi berada di `SIMANTA/landflow/`. Seluruh perintah npm dalam dokumentasi SIMANTA harus dijalankan dari `landflow/`.
 
 Struktur `apps/` dan `packages/` merupakan pembagian kode secara logis. Proyek mempunyai **satu** [package.json](../package.json) dan satu lockfile, tanpa deklarasi npm workspaces maupun package manifest terpisah untuk web, API, dan contracts. Karena itu, proyek belum merupakan kumpulan paket yang dibangun atau dirilis secara independen.
 
-| Lokasi relatif terhadap `landflow/` | Tanggung jawab aktual |
-|---|---|
-| `apps/web/` | React JSX, Vite, tampilan dashboard, filter lokal, agregasi, grafik, tabel, dan CSV |
-| `apps/api/` | Express, satu endpoint baca dashboard, query snapshot, dan pemilihan adapter database |
-| `packages/contracts/index.js` | Lima status, definisi 12 kolom tabel/CSV, dan fungsi batas periode |
-| `database/` | Satu migrasi skema dan satu seed sintetis |
-| `scripts/` | Inisialisasi database dan pemeriksaan batas impor dasar |
-| `tests/` | Tes Node/Supertest terhadap PGlite; folder integrasi dan E2E masih placeholder |
-| `infra/compose.yaml` | Definisi PostgreSQL 17 lokal dengan volume persisten |
-| `docs/` | Pedoman domain, dashboard, QA, ADR, dan rencana implementasi |
+| Lokasi relatif terhadap `landflow/` | Tanggung jawab aktual                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `apps/web/`                         | React JSX, Vite, tampilan dashboard, filter lokal, agregasi, grafik, tabel, dan CSV   |
+| `apps/api/`                         | Express, satu endpoint baca dashboard, query snapshot, dan pemilihan adapter database |
+| `packages/contracts/index.js`       | Lima status, definisi 12 kolom tabel/CSV, dan fungsi batas periode                    |
+| `database/`                         | Satu migrasi skema dan satu seed sintetis                                             |
+| `scripts/`                          | Inisialisasi database dan pemeriksaan batas impor dasar                               |
+| `tests/`                            | Tes Node/Supertest terhadap PGlite; folder integrasi dan E2E masih placeholder        |
+| `infra/compose.yaml`                | Definisi PostgreSQL 17 lokal dengan volume persisten                                  |
+| `docs/`                             | Pedoman domain, dashboard, QA, ADR, dan rencana implementasi                          |
 
 Modul auth, parcels, documents, workflow, assignments, mapping, QC, field, KKP, archives, imports, reports, master, dan audit baru berupa folder README. Nama folder tidak menandakan fitur sudah tersedia.
 
@@ -85,18 +93,18 @@ Demo memakai keseluruhan periode sintetis, termasuk ketika periode itu melampaui
 
 ### Definisi angka yang harus dipertahankan
 
-| Ukuran | Definisi demo |
-|---|---|
-| Total bidang | Satu snapshot terakhir per bidang sebelum akhir periode, termasuk bidang yang masuk sebelum awal periode |
-| Belum mulai | Tahap `Inventarisasi` |
-| Tertahan | Tahap `Cari GS/SU` |
-| Selesai | Tahap `Selesai` pada snapshot akhir |
-| Belum tuntas | Tahap `Belum tuntas` pada snapshot akhir |
-| Aktif | Tahap lain; kode saat ini juga memasukkan nilai tahap tak dikenal ke kelompok ini |
-| Masuk periode ini | Waktu pencatatan pertama bidang berada dalam `[start, end)` |
+| Ukuran              | Definisi demo                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Total bidang        | Satu snapshot terakhir per bidang sebelum akhir periode, termasuk bidang yang masuk sebelum awal periode       |
+| Belum mulai         | Tahap `Inventarisasi`                                                                                          |
+| Tertahan            | Tahap `Cari GS/SU`                                                                                             |
+| Selesai             | Tahap `Selesai` pada snapshot akhir                                                                            |
+| Belum tuntas        | Tahap `Belum tuntas` pada snapshot akhir                                                                       |
+| Aktif               | Tahap lain; kode saat ini juga memasukkan nilai tahap tak dikenal ke kelompok ini                              |
+| Masuk periode ini   | Waktu pencatatan pertama bidang berada dalam `[start, end)`                                                    |
 | Selesai periode ini | Waktu pertama bidang mencapai `Selesai` berada dalam `[start, end)`; penyelesaian berulang tidak dihitung lagi |
-| Lewat tenggat | Snapshot masih `Cari GS/SU` dan `due` lebih kecil daripada cutoff akhir periode |
-| Progres kumulatif | `100 × selesai / total`; penyebut nol menghasilkan `N/A` |
+| Lewat tenggat       | Snapshot masih `Cari GS/SU` dan `due` lebih kecil daripada cutoff akhir periode                                |
+| Progres kumulatif   | `100 × selesai / total`; penyebut nol menghasilkan `N/A`                                                       |
 
 Lima status utama harus saling eksklusif dan menjumlah total. Snapshot antarbulan tidak boleh dijumlahkan sebagai total tahunan. Filter tim/PIC menggunakan penanggung jawab pada akhir periode; produktivitas berdasarkan pelaksana saat event membutuhkan laporan berbeda. Status awal KW 4–6 belum membuktikan peningkatan kualitas KW akhir karena atribut hasil itu belum tersedia.
 
@@ -108,21 +116,21 @@ Bucket grafik harian berjumlah 24 jam, bulanan mengikuti jumlah hari, dan tahuna
 
 [`001.sql`](../database/migrations/001.sql) membuat satu tabel yang menyimpan snapshot lengkap setiap kali keadaan bidang berubah.
 
-| Kolom | Tipe dan batas | Makna aktual |
-|---|---|---|
-| `parcel` | `int NOT NULL` | ID internal bidang sintetis, berulang pada histori bidang yang sama |
-| `at_time` | `timestamptz NOT NULL` | Waktu snapshot; belum memisahkan waktu efektif dan waktu input |
-| `hak` | `text NOT NULL` | Nomor hak, mempertahankan nol di depan |
-| `su` | `text`, nullable | Nomor SU |
-| `nib` | `text`, nullable | NIB |
-| `kel` | `text NOT NULL` | Nama kelurahan pada snapshot |
-| `kec` | `text NOT NULL` | Nama kecamatan pada snapshot |
-| `kw` | `int NOT NULL`, `CHECK 4–6` | KW awal untuk filter demo |
-| `team` | `text NOT NULL` | Nama tim pada snapshot |
-| `pic` | `text NOT NULL` | Nama PIC pada snapshot |
-| `stage` | `text NOT NULL` | Label tahap; belum dibatasi daftar nilai/aturan transisi |
-| `note` | `text NOT NULL DEFAULT ''` | Catatan snapshot |
-| `due` | `timestamptz`, nullable | Tenggat pencarian untuk perhitungan overdue |
+| Kolom     | Tipe dan batas              | Makna aktual                                                        |
+| --------- | --------------------------- | ------------------------------------------------------------------- |
+| `parcel`  | `int NOT NULL`              | ID internal bidang sintetis, berulang pada histori bidang yang sama |
+| `at_time` | `timestamptz NOT NULL`      | Waktu snapshot; belum memisahkan waktu efektif dan waktu input      |
+| `hak`     | `text NOT NULL`             | Nomor hak, mempertahankan nol di depan                              |
+| `su`      | `text`, nullable            | Nomor SU                                                            |
+| `nib`     | `text`, nullable            | NIB                                                                 |
+| `kel`     | `text NOT NULL`             | Nama kelurahan pada snapshot                                        |
+| `kec`     | `text NOT NULL`             | Nama kecamatan pada snapshot                                        |
+| `kw`      | `int NOT NULL`, `CHECK 4–6` | KW awal untuk filter demo                                           |
+| `team`    | `text NOT NULL`             | Nama tim pada snapshot                                              |
+| `pic`     | `text NOT NULL`             | Nama PIC pada snapshot                                              |
+| `stage`   | `text NOT NULL`             | Label tahap; belum dibatasi daftar nilai/aturan transisi            |
+| `note`    | `text NOT NULL DEFAULT ''`  | Catatan snapshot                                                    |
+| `due`     | `timestamptz`, nullable     | Tenggat pencarian untuk perhitungan overdue                         |
 
 Primary key adalah **`(parcel, at_time)`**. Indeks tambahan `event_time` mencakup `at_time`. Tidak ada tabel induk bidang, foreign key wilayah/tim/PIC, constraint keunikan identitas lintas bidang, atau entitas dokumen/QC yang terpisah.
 
@@ -152,14 +160,14 @@ Kontrak ini perlu schema Zod, tipe TypeScript, semantik null/error yang jelas, d
 
 Model berikut merupakan arah rancangan untuk ditinjau, bukan skema yang sudah disepakati atau migrasi yang telah dibuat:
 
-| Kelompok domain | Kebutuhan yang harus dimodelkan |
-|---|---|
-| Bidang dan wilayah | ID bidang stabil, nomor hak/SU/NIB sebagai teks, referensi kecamatan–kelurahan, KW awal serta hasil KW akhir terverifikasi |
-| Dokumen dan arsip | BT/SU/GS terpisah, pencarian/verifikasi, tenggat, alasan, dan serah terima fisik |
-| Tim/PIC dan penugasan | Referensi master, histori penanggung jawab, waktu efektif pergantian |
-| Workflow, QC, dan lapangan | Transisi sah, alasan revisi, beberapa siklus QC, pekerjaan lapangan, dan integrasi KKP manual |
-| Impor | Batch, asal baris, preview, hasil validasi, konflik duplikat, dan tanggal yang belum diketahui |
-| Histori dan audit | ID event, waktu efektif/pencatatan, urutan deterministik, koreksi, versi, sesi nonrahasia, nama pelaksana yang dideklarasikan, dan alasan perubahan |
+| Kelompok domain            | Kebutuhan yang harus dimodelkan                                                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bidang dan wilayah         | ID bidang stabil, nomor hak/SU/NIB sebagai teks, referensi kecamatan–kelurahan, KW awal serta hasil KW akhir terverifikasi                          |
+| Dokumen dan arsip          | BT/SU/GS terpisah, pencarian/verifikasi, tenggat, alasan, dan serah terima fisik                                                                    |
+| Tim/PIC dan penugasan      | Referensi master, histori penanggung jawab, waktu efektif pergantian                                                                                |
+| Workflow, QC, dan lapangan | Transisi sah, alasan revisi, beberapa siklus QC, pekerjaan lapangan, dan integrasi KKP manual                                                       |
+| Impor                      | Batch, asal baris, preview, hasil validasi, konflik duplikat, dan tanggal yang belum diketahui                                                      |
+| Histori dan audit          | ID event, waktu efektif/pencatatan, urutan deterministik, koreksi, versi, sesi nonrahasia, nama pelaksana yang dideklarasikan, dan alasan perubahan |
 
 Layanan mutasi perlu transaksi atomik untuk perubahan domain, pemeriksaan `expectedVersion`, dan pencatatan audit. Adapter `pg` sekarang hanya mengekspos `pool.query`, `exec`, dan `close`. Sebelum mutasi pertama, sediakan mekanisme transaksi yang memperoleh satu client dan mempertahankan **koneksi yang sama** untuk seluruh operasi sampai commit/rollback, kemudian selalu melepas client. Memanggil `BEGIN` dan operasi berikutnya melalui `pool.query` secara terpisah bukan jaminan satu koneksi. Jalur PGlite dan PostgreSQL harus memiliki semantik transaksi yang diuji.
 
@@ -177,19 +185,19 @@ Kebijakan lanjut tanpa BT terverifikasi, SLA hari kerja versus 48 jam kalender, 
 
 ## 7. Stack yang tersedia dan kesenjangan target
 
-| Teknologi yang diminta | Kondisi aktual |
-|---|---|
-| React + Vite | Tersedia; entry dan komponen menggunakan JSX |
-| TypeScript | Belum tersedia; belum ada konfigurasi/compiler/typecheck |
-| Express.js | Tersedia; satu endpoint baca |
-| PostgreSQL | Driver `pg`, SQL, dan Compose tersedia; demo/tes menggunakan PGlite |
-| Tailwind CSS | Tersedia melalui plugin Vite |
-| shadcn/ui | Belum ada setup/generasi komponen resmi; komponen tabs memakai Radix dengan styling lokal |
-| TanStack Query | Tersedia untuk pengambilan/refetch data |
-| TanStack Table | Belum tersedia; tabel manual |
-| Recharts | Belum tersedia; grafik HTML/CSS manual |
-| Lucide React | Tersedia untuk ikon |
-| Zod | Belum tersedia; validasi periode manual |
+| Teknologi yang diminta | Kondisi aktual                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| React + Vite           | Tersedia; entry dan komponen menggunakan JSX                                              |
+| TypeScript             | Belum tersedia; belum ada konfigurasi/compiler/typecheck                                  |
+| Express.js             | Tersedia; satu endpoint baca                                                              |
+| PostgreSQL             | Driver `pg`, SQL, dan Compose tersedia; demo/tes menggunakan PGlite                       |
+| Tailwind CSS           | Tersedia melalui plugin Vite                                                              |
+| shadcn/ui              | Belum ada setup/generasi komponen resmi; komponen tabs memakai Radix dengan styling lokal |
+| TanStack Query         | Tersedia untuk pengambilan/refetch data                                                   |
+| TanStack Table         | Belum tersedia; tabel manual                                                              |
+| Recharts               | Belum tersedia; grafik HTML/CSS manual                                                    |
+| Lucide React           | Tersedia untuk ikon                                                                       |
+| Zod                    | Belum tersedia; validasi periode manual                                                   |
 
 Migrasi stack harus bertahap dan menjaga definisi angka, cutoff WIB, serta perilaku demo. Pemasangan dependensi saja tidak menyelesaikan integrasi kontrak, komponen, atau pengujian. ADR berikutnya perlu mencatat keputusan yang mengubah arsitektur; dokumen ini adalah audit dan arah pengembangan.
 
@@ -197,15 +205,15 @@ Migrasi stack harus bertahap dan menjaga definisi angka, cutoff WIB, serta peril
 
 README meminta Node.js 24. Dari direktori `landflow/`:
 
-| Perintah | Perilaku |
-|---|---|
-| `npm ci` | Memasang dependensi dari lockfile |
-| `npm run dev` | Menjalankan API dan Vite bersama melalui concurrently |
-| `npm run api` | Menjalankan Node/Express, membaca `.env` bila tersedia |
-| `npm run web` | Menjalankan Vite development server |
-| `npm run build` | Menghasilkan aset frontend Vite di `apps/web/dist`; tidak membangun paket backend atau menyiapkan layanan produksi |
-| `npm run verify` | Pemeriksaan struktur, tes Node, lalu build frontend |
-| `npm run db:init -- --demo` | Inisialisasi skema dan seed pada URL database yang disediakan; khusus database demo |
+| Perintah                    | Perilaku                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm ci`                    | Memasang dependensi dari lockfile                                                                                  |
+| `npm run dev`               | Menjalankan API dan Vite bersama melalui concurrently                                                              |
+| `npm run api`               | Menjalankan Node/Express, membaca `.env` bila tersedia                                                             |
+| `npm run web`               | Menjalankan Vite development server                                                                                |
+| `npm run build`             | Menghasilkan aset frontend Vite di `apps/web/dist`; tidak membangun paket backend atau menyiapkan layanan produksi |
+| `npm run verify`            | Pemeriksaan struktur, tes Node, lalu build frontend                                                                |
+| `npm run db:init -- --demo` | Inisialisasi skema dan seed pada URL database yang disediakan; khusus database demo                                |
 
 API mengikat `127.0.0.1:4100`, sedangkan Vite menggunakan `127.0.0.1:5173`. Proxy `/api` dalam [`vite.config.js`](../apps/web/vite.config.js) berada pada konfigurasi **server pengembangan**. Proxy ini tidak ikut menjadi layanan pada hasil build statis. Express saat ini tidak menyajikan direktori hasil build. Tata cara melayani aset, routing `/api`, konfigurasi lingkungan, penghentian koneksi database, observabilitas, backup, dan pemulihan produksi masih harus dirancang dan diuji; tidak ada deployment yang dilakukan pada audit ini.
 

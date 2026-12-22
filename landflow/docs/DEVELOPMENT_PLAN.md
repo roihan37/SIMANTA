@@ -1,4 +1,12 @@
-# Rencana pengembangan LandFlow
+# Pembaruan implementasi SIMANTA — 22 Desember 2026
+
+Prioritas berikut: (1) D01 agregasi, filter, pagination dan ekspor server dengan kesetaraan ID/KPI dan uji PostgreSQL asli; (2) sesi persisten, HTTPS, pengelolaan rahasia dan backup/restore sebelum data operasional; (3) mutasi bidang/master dan impor tervalidasi dengan transaksi serta histori; (4) target dan laporan tambahan setelah definisi bisnis disepakati. Enam menu dan login lokal sudah tersedia. Hindari penambahan library tabel/grafik/validasi sebelum kebutuhan konkretnya terbukti.
+
+Catatan audit sebelumnya dipertahankan di bawah sebagai baseline historis; pernyataan yang berbeda mengikuti pembaruan ini.
+
+---
+
+# Rencana pengembangan SIMANTA
 
 Tanggal baseline audit: 21 Desember 2026. Dokumen ini merencanakan implementasi setelah audit; fitur, migrasi, konfigurasi CI, dan dependensi yang direkomendasikan di sini **belum diubah** oleh tugas audit.
 
@@ -10,15 +18,15 @@ Status aktual dan hasil pemeriksaan ada di [PROJECT_STATUS](PROJECT_STATUS.md), 
 
 Prioritas menyatakan urutan keputusan dan pekerjaan, bukan janji tanggal atau estimasi kapasitas. Peran pemilik di bawah adalah tanggung jawab yang perlu dialokasikan, bukan nama orang yang telah menyetujui pekerjaan.
 
-| Urutan | Milestone | Status saat audit | Dependensi utama | Pemilik peran |
-|---|---|---|---|---|
-| Baseline | D00 — prototipe baca-saja | Kode tersedia; verify lokal berhasil pada pengulangan, bukti browser dan PostgreSQL server belum tersedia | Data sintetis dan definisi KPI yang sudah ada | Tech Lead, QA, Frontend Engineer |
-| P1 | D01 — kontrak kanonik, agregasi dan pagination server | Belum diimplementasikan | Baseline D00; perbaikan jalur CI/toolchain dan regresi prioritas | Tech Lead, Backend Engineer, Frontend Engineer, QA |
-| P1, sebelum data nyata | D02 — autentikasi dan sesi perangkat | Placeholder | Fondasi kontrak, migrasi terurut, dan pengujian integrasi | Backend Engineer, Platform Engineer, QA |
-| P1 | D03 — model bidang/master dan impor XLSX | Placeholder | D02; model dan transaksi sebelum ingest; keputusan sumber data | Backend Engineer, Data Engineer, QA, pemilik proses |
-| P1 | D04 — workflow, dokumen, QC, lapangan, arsip, KKP | Placeholder | D03; aturan transisi dan bukti domain disepakati | Backend Engineer, Frontend Engineer, QA, pemilik proses |
-| P2 | D05 — dashboard operasional dan laporan lengkap | Placeholder di luar dashboard demo | D01–D04, data historis yang dapat dipercaya, definisi target | Frontend Engineer, Backend Engineer, QA, pemilik proses |
-| Gate rilis | D06 — penerimaan dan kesiapan operasi | Belum dibuktikan | Semua gate data, akses, kualitas, dan pemulihan | QA Lead, Platform Engineer, Tech Lead, pemilik proses |
+| Urutan                 | Milestone                                             | Status saat audit                                                                                         | Dependensi utama                                                 | Pemilik peran                                           |
+| ---------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
+| Baseline               | D00 — prototipe baca-saja                             | Kode tersedia; verify lokal berhasil pada pengulangan, bukti browser dan PostgreSQL server belum tersedia | Data sintetis dan definisi KPI yang sudah ada                    | Tech Lead, QA, Frontend Engineer                        |
+| P1                     | D01 — kontrak kanonik, agregasi dan pagination server | Belum diimplementasikan                                                                                   | Baseline D00; perbaikan jalur CI/toolchain dan regresi prioritas | Tech Lead, Backend Engineer, Frontend Engineer, QA      |
+| P1, sebelum data nyata | D02 — autentikasi dan sesi perangkat                  | Placeholder                                                                                               | Fondasi kontrak, migrasi terurut, dan pengujian integrasi        | Backend Engineer, Platform Engineer, QA                 |
+| P1                     | D03 — model bidang/master dan impor XLSX              | Placeholder                                                                                               | D02; model dan transaksi sebelum ingest; keputusan sumber data   | Backend Engineer, Data Engineer, QA, pemilik proses     |
+| P1                     | D04 — workflow, dokumen, QC, lapangan, arsip, KKP     | Placeholder                                                                                               | D03; aturan transisi dan bukti domain disepakati                 | Backend Engineer, Frontend Engineer, QA, pemilik proses |
+| P2                     | D05 — dashboard operasional dan laporan lengkap       | Placeholder di luar dashboard demo                                                                        | D01–D04, data historis yang dapat dipercaya, definisi target     | Frontend Engineer, Backend Engineer, QA, pemilik proses |
+| Gate rilis             | D06 — penerimaan dan kesiapan operasi                 | Belum dibuktikan                                                                                          | Semua gate data, akses, kualitas, dan pemulihan                  | QA Lead, Platform Engineer, Tech Lead, pemilik proses   |
 
 D06 mengonsolidasikan bukti operasi; pengujian PostgreSQL asli, E2E, dan kinerja dasar sudah dimulai pada D01. Perbaikan regresi yang menghalangi kebenaran angka atau penggunaan dashboard diprioritaskan sebelum perluasan domain.
 
@@ -115,21 +123,21 @@ D06 mengonsolidasikan bukti operasi; pengujian PostgreSQL asli, E2E, dan kinerja
 
 ## Backlog dokumentasi harness yang mengikat milestone
 
-| Prioritas / paling lambat | Artefak yang perlu dibuat atau dilengkapi | Bukti yang diwajibkan | Pemilik peran |
-|---|---|---|---|
-| Sekarang, audit | Status, arsitektur aktual/target, rencana ini, debt register | Empat dokumen membedakan kode tersedia, fitur rencana, hasil aktual, dan batas verifikasi | Tech Lead |
-| D01-A | Ledger eksekusi dan matriks kebutuhan → kode → tes | Command/exit code/versi/tanggal; daftar filter/KPI dan tes pemiliknya; bukti manual ditandai terpisah | QA, Tech Lead |
-| D01-A | ADR root Git/CI dan kebijakan toolchain | Lokasi workflow/cache benar, pin Node/npm, kebijakan install script, gate typecheck/lint/import dan discovery tes | Platform Engineer, Tech Lead |
-| D01-B | Kontrak API/filter/report serta ADR `asOf` | Schema request/response/error, pagination/sort, cutoff WIB, aturan kompatibilitas demo/v1, definisi ID parity | Backend Engineer |
-| D01 dan diperbarui tiap milestone | Rencana tugas serta rekam penyelesaian | Gunakan [template](plans/template.md); rekam hasil aktual, file terdampak, keputusan, rollback dan sisa uji di `plans/completed` | Pelaksana tugas, QA |
-| Sebelum model/mutasi terkait | Register keputusan domain dan ADR | Pemilik serta jawaban untuk pengecualian BT, SLA hari kerja/kalender, selesai administratif vs KW terverifikasi, tanggal saldo awal dan koreksi histori | Pemilik proses, Tech Lead |
-| D02, diperluas D03 | ERD/data dictionary dan runbook migrasi | ID, tipe/nullability/constraints, waktu efektif/rekam, version ledger, kompatibilitas, uji DB kosong/berisi, batas seed | Backend Engineer, Data Engineer |
-| D02 sebelum data nyata | Kontrak sesi, konfigurasi dan aturan audit | Lifecycle sesi perangkat, deklarasi pelaksana, konfigurasi rahasia, event/log yang dicatat, bukti akses sesuai sesi | Backend Engineer, Platform Engineer |
-| D03 | Spesifikasi impor dan fixture sintetis | Mapping 19 kolom, aturan kosong/duplikat/alias, preview/commit, idempotensi dan pemulihan batch | Data Engineer, QA |
-| D04 | Matriks transisi dan invariant | Prasyarat, hasil, alasan, versi, audit, konflik, dua siklus QC, bukti pengembalian arsip | Pemilik proses, Backend Engineer |
-| Mulai D01; lengkap D06 | Runbook observabilitas, backup/restore dan performa | Baseline bertanggal, volume dan versi; langkah pemulihan teruji; RPO/RTO yang disepakati; pemilik insiden | Platform Engineer, QA |
+| Prioritas / paling lambat         | Artefak yang perlu dibuat atau dilengkapi                    | Bukti yang diwajibkan                                                                                                                                   | Pemilik peran                       |
+| --------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Sekarang, audit                   | Status, arsitektur aktual/target, rencana ini, debt register | Empat dokumen membedakan kode tersedia, fitur rencana, hasil aktual, dan batas verifikasi                                                               | Tech Lead                           |
+| D01-A                             | Ledger eksekusi dan matriks kebutuhan → kode → tes           | Command/exit code/versi/tanggal; daftar filter/KPI dan tes pemiliknya; bukti manual ditandai terpisah                                                   | QA, Tech Lead                       |
+| D01-A                             | ADR root Git/CI dan kebijakan toolchain                      | Lokasi workflow/cache benar, pin Node/npm, kebijakan install script, gate typecheck/lint/import dan discovery tes                                       | Platform Engineer, Tech Lead        |
+| D01-B                             | Kontrak API/filter/report serta ADR `asOf`                   | Schema request/response/error, pagination/sort, cutoff WIB, aturan kompatibilitas demo/v1, definisi ID parity                                           | Backend Engineer                    |
+| D01 dan diperbarui tiap milestone | Rencana tugas serta rekam penyelesaian                       | Gunakan [template](plans/template.md); rekam hasil aktual, file terdampak, keputusan, rollback dan sisa uji di `plans/completed`                        | Pelaksana tugas, QA                 |
+| Sebelum model/mutasi terkait      | Register keputusan domain dan ADR                            | Pemilik serta jawaban untuk pengecualian BT, SLA hari kerja/kalender, selesai administratif vs KW terverifikasi, tanggal saldo awal dan koreksi histori | Pemilik proses, Tech Lead           |
+| D02, diperluas D03                | ERD/data dictionary dan runbook migrasi                      | ID, tipe/nullability/constraints, waktu efektif/rekam, version ledger, kompatibilitas, uji DB kosong/berisi, batas seed                                 | Backend Engineer, Data Engineer     |
+| D02 sebelum data nyata            | Kontrak sesi, konfigurasi dan aturan audit                   | Lifecycle sesi perangkat, deklarasi pelaksana, konfigurasi rahasia, event/log yang dicatat, bukti akses sesuai sesi                                     | Backend Engineer, Platform Engineer |
+| D03                               | Spesifikasi impor dan fixture sintetis                       | Mapping 19 kolom, aturan kosong/duplikat/alias, preview/commit, idempotensi dan pemulihan batch                                                         | Data Engineer, QA                   |
+| D04                               | Matriks transisi dan invariant                               | Prasyarat, hasil, alasan, versi, audit, konflik, dua siklus QC, bukti pengembalian arsip                                                                | Pemilik proses, Backend Engineer    |
+| Mulai D01; lengkap D06            | Runbook observabilitas, backup/restore dan performa          | Baseline bertanggal, volume dan versi; langkah pemulihan teruji; RPO/RTO yang disepakati; pemilik insiden                                               | Platform Engineer, QA               |
 
-Dokumentasi di dalam `landflow` menjadi rujukan implementasi. `../Panduan_LandFlow.md` yang berada di luar root paket menyalin beberapa dokumen awal; tetapkan cara sinkronisasinya pada pekerjaan dokumentasi berikutnya agar tidak menjadi sumber aturan yang berbeda. Tugas audit ini tidak mengubah panduan tersebut atau rencana aktif lama.
+Dokumentasi di dalam `landflow` menjadi rujukan implementasi. `../Panduan_SIMANTA.md` yang berada di luar root paket menyalin beberapa dokumen awal; tetapkan cara sinkronisasinya pada pekerjaan dokumentasi berikutnya agar tidak menjadi sumber aturan yang berbeda. Tugas audit ini tidak mengubah panduan tersebut atau rencana aktif lama.
 
 ## Catatan tugas audit dan bukti aktual
 
@@ -137,7 +145,7 @@ Bagian ini menggunakan butir [template rencana](plans/template.md) tanpa menamba
 
 **Tujuan terukur:** menghasilkan empat dokumen audit dalam Bahasa Indonesia yang memetakan fitur/stack aktual, gap arsitektur/database/dashboard, hasil pemeriksaan nyata, debt terprioritas, dan milestone berikutnya. Audit selesai sebagai pekerjaan dokumentasi; seluruh milestone implementasi di atas tetap belum dikerjakan oleh audit.
 
-**Kondisi awal:** paket LandFlow berada di subfolder `landflow` pada workspace/Git `SIMANTA`; kode berupa prototipe baca-saja dengan data sintetis, banyak domain masih placeholder. Belum ada keempat dokumen status/arsitektur/rencana/debt yang diminta. Perubahan awal pengguna termasuk folder `landflow` yang belum dilacak Git dipertahankan. Tidak ada kebutuhan membuat tes aplikasi baru karena scope hanya audit dan dokumentasi.
+**Kondisi awal:** paket SIMANTA berada di subfolder `landflow` pada workspace/Git `SIMANTA`; kode berupa prototipe baca-saja dengan data sintetis, banyak domain masih placeholder. Belum ada keempat dokumen status/arsitektur/rencana/debt yang diminta. Perubahan awal pengguna termasuk folder `landflow` yang belum dilacak Git dipertahankan. Tidak ada kebutuhan membuat tes aplikasi baru karena scope hanya audit dan dokumentasi.
 
 **Berkas yang berubah:** hanya [PROJECT_STATUS.md](PROJECT_STATUS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), dan [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md). Tidak ada perubahan kontrak API, source aplikasi, migrasi, seed, dependensi atau lockfile yang dimaksudkan oleh audit. Instalasi dan build menghasilkan artefak lokal sebagai bagian verifikasi.
 
@@ -147,14 +155,14 @@ Bagian ini menggunakan butir [template rencana](plans/template.md) tanpa menamba
 
 **Urutan pekerjaan audit:** inventaris dan pembacaan repositori; penilaian terpisah untuk API/database, frontend/dashboard, serta harness/dependensi; instalasi/verifikasi aktual; konsolidasi temuan dan penulisan empat dokumen. Risiko perubahan aplikasi/migrasi tidak ditambahkan oleh audit karena implementasinya ditunda.
 
-| Pemeriksaan aktual dari direktori `landflow` | Hasil | Arti dan batas |
-|---|---|---|
-| `npm ci` | Exit 0; 231 paket ditambahkan, 238 diaudit, 0 vulnerability dilaporkan | Hasil snapshot instalasi, bukan jaminan tanpa kerentanan. Terdapat catatan skrip instalasi tertunda untuk `esbuild`/`fsevents`; kebijakan skrip perlu dicatat dalam toolchain |
-| Pemeriksaan pohon dependensi `npm ls` | Exit 0 | Pohon dependensi terpasang dapat diperiksa; bukan bukti semua interaksi runtime atau seluruh stack wajib sudah tersedia |
-| `npm run verify`, percobaan pertama | Exit 1; 1 tes lulus, 6 gagal; `EPERM` saat bind `127.0.0.1` | Pembatasan sandbox menghalangi listener tes; build belum menjadi bukti pada percobaan ini |
-| `npm run verify`, pengulangan dengan izin eksekusi yang diperlukan | Exit 0; guard struktur lulus, 7 tes lulus, build Vite selesai 1,24 detik | Build mencatat warning directive `use client`; warning tidak menggagalkan build. Tidak ada tes yang dilemahkan untuk memperoleh hasil lulus |
-| Browser 390 dan 1440 px | Tidak diuji | Penilaian dashboard berbasis source tidak menggantikan bukti interaksi/responsivitas |
-| PostgreSQL server | Tidak diuji | Suite yang lulus memakai PGlite; kompatibilitas driver/server, migrasi produksi dan performa belum terbukti |
+| Pemeriksaan aktual dari direktori `landflow`                       | Hasil                                                                    | Arti dan batas                                                                                                                                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                                                           | Exit 0; 231 paket ditambahkan, 238 diaudit, 0 vulnerability dilaporkan   | Hasil snapshot instalasi, bukan jaminan tanpa kerentanan. Skrip instalasi `esbuild`/`fsevents` belum tercakup dalam konfigurasi `allowScripts`; kebijakan skrip perlu dicatat dalam toolchain |
+| Pemeriksaan dependensi langsung `npm ls --depth=0`                 | Exit 0                                                                   | Dependensi langsung terpasang sesuai lockfile; bukan bukti semua interaksi runtime atau seluruh stack wajib sudah tersedia                                                                    |
+| `npm run verify`, percobaan pertama                                | Exit 1; 1 tes lulus, 6 gagal; `EPERM` saat bind `127.0.0.1`              | Pembatasan sandbox menghalangi listener tes; build belum menjadi bukti pada percobaan ini                                                                                                     |
+| `npm run verify`, pengulangan dengan izin eksekusi yang diperlukan | Exit 0; guard struktur lulus, 7 tes lulus, build Vite selesai 1,24 detik | Build mencatat warning directive `use client`; warning tidak menggagalkan build. Tidak ada tes yang dilemahkan untuk memperoleh hasil lulus                                                   |
+| Browser 390 dan 1440 px                                            | Tidak diuji                                                              | Penilaian dashboard berbasis source tidak menggantikan bukti interaksi/responsivitas                                                                                                          |
+| PostgreSQL server                                                  | Tidak diuji                                                              | Suite yang lulus memakai PGlite; kompatibilitas driver/server, migrasi produksi dan performa belum terbukti                                                                                   |
 
 Informasi lingkungan, temuan rinci dan keterbatasan tambahan dirangkum di PROJECT_STATUS. E2E, beban 10.000 bidang/10 sesi, backup/restore, dan penerimaan operasional bukan hasil yang diperoleh dari `verify` tersebut.
 

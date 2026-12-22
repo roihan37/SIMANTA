@@ -11,7 +11,7 @@ for (const file of [
   assert.ok(existsSync(file), file);
 for (const dir of ["apps/web/src", "apps/api/src", "packages/contracts"]) {
   for (const f of readdirSync(dir, { recursive: true }).filter((x) =>
-    /\.jsx?$/.test(x),
+    /\.[jt]sx?$/.test(x),
   )) {
     const src = readFileSync(dir + "/" + f, "utf8");
     const forbidden = dir.includes("web")

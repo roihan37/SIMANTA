@@ -1,17 +1,21 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Layers, Download, RefreshCw } from "lucide-react";
 import { fields } from "../../../../../packages/contracts/index.js";
 import { metrics } from "./metrics";
 import { PeriodTabs } from "../../components/ui/tabs";
+type Row = { [key: string]: string | number | boolean | null; parcel: number; status: string; entered: string; done: string | null; overdue: boolean };
+type Report = { rows: Row[]; start: string; end: string };
+const labels: Record<string, string> = fields;
+const menus = ["Dashboard", "Data Bidang", "Monitoring", "Laporan", "Master Data", "Pengaturan"];
 const keys = Object.keys(fields);
-const csv = (x) =>
+const csv = (x: unknown) =>
   '"' +
   String(x ?? "")
     .replace(/^[=+@-]/, "'$&")
     .replaceAll('"', '""') +
   '"';
-function download(rows) {
+function download(rows: Row[]) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob(
@@ -24,20 +28,26 @@ function download(rows) {
       { type: "text/csv" },
     ),
   );
-  link.download = "landflow-demo.csv";
+  link.download = "simanta-laporan.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-export function App() {
+export function App({ demo, shared, logout }: { demo: boolean; shared: boolean; logout: () => void }) {
+  const client = useQueryClient();
+  const [menu, setMenu] = useState("Dashboard");
   const [mode, M] = useState("month"),
-    [date, D] = useState("2026-12-15"),
-    [filters, F] = useState({}),
+    [date, D] = useState(demo ? "2026-12-15" : new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())),
+    [filters, F] = useState<Record<string, string>>({}),
     [pick, P] = useState("Total bidang"),
     [page, B] = useState(0);
-  const q = useQuery({
+  const q = useQuery<Report>({
     queryKey: ["data", mode, date],
     queryFn: async () => {
       const r = await fetch("/api/dashboard?mode=" + mode + "&date=" + date);
+      if (r.status === 401) {
+        client.setQueryData(["session"], { authenticated: false, demo, shared });
+        client.removeQueries({ queryKey: ["data"] });
+      }
       if (!r.ok) throw Error();
       return r.json();
     },
@@ -48,7 +58,7 @@ export function App() {
     P("Total bidang");
     B(0);
   }
-  function open(label) {
+  function open(label: string) {
     P(label);
     B(0);
     document.querySelector("#list")?.scrollIntoView();
@@ -71,17 +81,17 @@ export function App() {
     1,
     ...series.flatMap((x) => [x.incoming.length, x.done.length]),
   );
-  const by = (k) => [...new Set(data.map((r) => r[k]))].sort();
-  const options = (k) =>
+  const by = (k: string) => [...new Set(data.map((r) => String(r[k] ?? "")))].sort();
+  const options = (k: string) =>
     [
       ...new Set(
         rows
           .filter((r) => k !== "kel" || !filters.kec || filters.kec === r.kec)
-          .map((r) => r[k]),
+          .map((r) => String(r[k] ?? "")),
       ),
     ].sort();
-  const drill = { ...groups };
-  const percent = (a) =>
+  const drill: Record<string, Row[]> = { ...groups };
+  const percent = (a: Row[]) =>
     a.length
       ? ((100 * a.filter((r) => r.status === "Selesai").length) / a.length)
           .toFixed(1)
@@ -129,7 +139,7 @@ export function App() {
                   "w-2/5 max-w-7 rounded-t-sm hover:opacity-70 " +
                   (i ? "bg-teal-600" : "bg-blue-400")
                 }
-                style={{ height: Math.max(1, (list.length / max) * 100) + "%" }}
+                style={{ height: ((list.length / max) * 100) + "%" }}
               />
             );
           })}
@@ -144,16 +154,16 @@ export function App() {
       </div>
     );
   });
-  function breakdown(k, title) {
+  function breakdown(k: string, title: string) {
     return (
-      <section className="panel">
+      <section key={k} className="panel">
         <h2>{title}</h2>
         <p className="text-xs text-slate-500 my-2">
           {k === "stage" ? "Jumlah bidang" : "Selesai / total bidang"}
         </p>
         {by(k).map((value) => {
-          const list = data.filter((r) => r[k] === value),
-            name = fields[k] + " " + value;
+          const list = data.filter((r) => String(r[k] ?? "") === value),
+            name = labels[k] + " " + value;
           drill[name] = list;
           const n = list.filter((r) => r.status === "Selesai").length;
           return (
@@ -193,22 +203,29 @@ export function App() {
     breakdown("team", "Progres tim"),
   ];
   const list = drill[pick] ?? [];
+  const visiblePage = Math.min(page, Math.max(0, Math.ceil(list.length / 25) - 1));
   return (
     <>
       <header className="bg-[#102942] text-white">
         <div className="max-w-[1440px] mx-auto p-5 flex items-center gap-3">
           <Layers className="text-teal-300" />
-          <b className="text-xl">LandFlow</b>
-          <span className="text-slate-300">/ KW 456</span>
+          <b className="text-xl">SIMANTA</b>
+          <span className="hidden sm:block text-slate-300">Sistem Monitoring Data Pertanahan</span>
           <span className="ml-auto text-xs rounded-full bg-white/10 px-3 py-1">
-            Demo • Data sintetis
+            {demo ? "Demo • Data sintetis" : "Akun bersama • Akses penuh"}
           </span>
         </div>
       </header>
+      <nav aria-label="Menu utama" className="navigation">
+        <div className="max-w-[1440px] mx-auto flex gap-1 px-5 overflow-x-auto">
+          {menus.map((name) => <button key={name} aria-current={menu === name ? "page" : undefined}
+            onClick={() => { setMenu(name); reset(); }} className="nav-item">{name}</button>)}
+        </div>
+      </nav>
       <main className="max-w-[1440px] mx-auto p-5 space-y-4">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h1 className="font-bold text-2xl">Progres bidang tanah</h1>
+            <h1 className="font-bold text-2xl">{menu}</h1>
             <span className="text-slate-500">
               Posisi akhir periode · WIB ·{" "}
               {q.dataUpdatedAt
@@ -243,8 +260,8 @@ export function App() {
               <input
                 type={mode === "month" ? "month" : "date"}
                 aria-label="Tanggal laporan"
-                min={mode === "year" ? 2000 : undefined}
-                max={mode === "year" ? 2099 : undefined}
+                min={mode === "month" ? "2000-01" : "2000-01-01"}
+                max={mode === "month" ? "2099-12" : "2099-12-31"}
                 value={date.slice(
                   0,
                   mode === "year" ? 4 : mode === "month" ? 7 : 10,
@@ -285,7 +302,7 @@ export function App() {
             <div className="flex flex-wrap gap-2">
               {["kec", "kel", "kw", "team", "pic", "stage"].map((k) => (
                 <select
-                  aria-label={fields[k]}
+                  aria-label={labels[k]}
                   key={k}
                   value={filters[k] || ""}
                   onChange={(e) => {
@@ -297,7 +314,7 @@ export function App() {
                     reset();
                   }}
                 >
-                  <option value="">{fields[k]}</option>
+                  <option value="">{labels[k]}</option>
                   {options(k).map((v) => (
                     <option key={v} value={v}>
                       {k === "kw" ? "KW " : ""}
@@ -307,6 +324,7 @@ export function App() {
                 </select>
               ))}
               <input
+                aria-label="Cari nomor hak, SU, NIB"
                 placeholder="Nomor hak, SU, NIB"
                 value={filters.search ?? ""}
                 onChange={(e) => {
@@ -324,6 +342,7 @@ export function App() {
                 Reset
               </button>
             </div>
+            {["Dashboard", "Monitoring"].includes(menu) && <>
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
               {cards.slice(0, 6)}
             </div>
@@ -334,13 +353,13 @@ export function App() {
               </div>
               {cards.slice(6)}
             </div>
+            </>}
             {!data.length && (
               <p>
-                Tidak ada bidang untuk pilihan ini. Data simulasi mencakup 2024
-                sampai 2026.
+                Tidak ada bidang untuk pilihan ini. {demo && "Data simulasi mencakup 2024 sampai 2026."}
               </p>
             )}
-            <div className="panel">
+            {["Dashboard", "Laporan"].includes(menu) && <div className="panel">
               <div className="flex justify-between flex-wrap">
                 <h2>
                   Aktivitas per{" "}
@@ -362,8 +381,14 @@ export function App() {
                 Klik batang untuk menampilkan bidang. Tinggi maksimum {max}{" "}
                 bidang.
               </small>
-            </div>
-            <div className="grid lg:grid-cols-3 gap-3">{summaries}</div>
+            </div>}
+            {["Dashboard", "Monitoring"].includes(menu) && <div className="grid lg:grid-cols-3 gap-3">{summaries}</div>}
+            {menu === "Master Data" && <section className="panel"><h2>Referensi pada akhir periode</h2>
+              <p className="text-slate-500 my-2">Daftar berasal dari data laporan, sebelum filter. Pilih nilai untuk membuka bidang terkait.</p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{["kec", "kel", "kw", "team", "pic", "stage"].map(k => <div key={k}><h3 className="font-semibold mb-2">{labels[k]}</h3><div className="flex flex-wrap gap-2">{[...new Set(rows.map(r => String(r[k] ?? "")))].sort().map(v => <button className="btn" key={v} onClick={() => { F({ [k]: v }); setMenu("Data Bidang"); reset(); }}>{v || "Belum diisi"}</button>)}</div></div>)}</div>
+            </section>}
+            {menu === "Pengaturan" && <section className="panel space-y-3"><h2>Akses dan laporan</h2><p>SIMANTA — Sistem Monitoring Data Pertanahan · KW 4, 5, dan 6.</p><p>Satu akun bersama memiliki akses penuh. PIC adalah penanggung jawab pekerjaan, bukan akun login.</p><p>Zona waktu Asia/Jakarta. Pembaruan otomatis setiap 30 detik. Periode dan filter berlaku lintas menu selama halaman terbuka.</p><p>{demo ? "Mode demo memakai data sintetis yang diulang saat server dimulai." : "Sesi berlaku delapan jam. Keluar hanya mengakhiri sesi perangkat ini."}</p>{shared && <button className="btn" onClick={logout}>Keluar dari akun</button>}</section>}
+            {!["Master Data", "Pengaturan"].includes(menu) &&
             <section id="list" className="panel">
               <div className="flex justify-between items-center flex-wrap gap-2 mb-4">
                 <h2>
@@ -390,10 +415,10 @@ export function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {list.slice(page * 25, page * 25 + 25).map((r) => (
+                    {list.slice(visiblePage * 25, visiblePage * 25 + 25).map((r) => (
                       <tr key={r.parcel}>
                         {keys.map((k) => (
-                          <td key={k}>{r[k]}</td>
+                          <td key={k}>{String(r[k] ?? "")}</td>
                         ))}
                       </tr>
                     ))}
@@ -403,25 +428,25 @@ export function App() {
               <div className="flex justify-end items-center gap-4 mt-3">
                 <button
                   className="btn"
-                  disabled={!page}
-                  onClick={() => B(page - 1)}
+                  disabled={!visiblePage}
+                  onClick={() => B(visiblePage - 1)}
                 >
                   Sebelumnya
                 </button>
-                {page + 1} / {Math.max(1, Math.ceil(list.length / 25))}
+                {visiblePage + 1} / {Math.max(1, Math.ceil(list.length / 25))}
                 <button
                   className="btn"
-                  disabled={(page + 1) * 25 >= list.length}
-                  onClick={() => B(page + 1)}
+                  disabled={(visiblePage + 1) * 25 >= list.length}
+                  onClick={() => B(visiblePage + 1)}
                 >
                   Berikutnya
                 </button>
               </div>
-            </section>
+            </section>}
           </>
         ) : (
           q.isPending && (
-            <div className="panel animate-pulse">Memuat laporan…</div>
+            <div role="status" className="panel animate-pulse">Memuat laporan…</div>
           )
         )}
       </main>

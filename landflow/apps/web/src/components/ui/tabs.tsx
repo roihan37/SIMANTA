@@ -1,6 +1,6 @@
 import React from "react";
-import { Tabs } from "radix-ui";
-export function PeriodTabs({ mode, onChange }) {
+import * as Tabs from "@radix-ui/react-tabs";
+export function PeriodTabs({ mode, onChange }: { mode: string; onChange: (value: string) => void }) {
   return (
     <Tabs.Root value={mode} onValueChange={onChange}>
       <Tabs.List

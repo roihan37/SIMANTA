@@ -1,4 +1,4 @@
-# Pedoman Codex untuk LandFlow
+# Pedoman Codex untuk SIMANTA
 
 ## Konteks yang wajib dibaca
 
@@ -20,3 +20,9 @@ React hanya mengakses /api lewat HTTP dan packages/contracts. Express bertanggun
 ## Prompt awal siap pakai
 
 Baca AGENTS.md dan docs/plans/active.md. Kerjakan D01 saja. Buat uji untuk menyamakan semua ID pada kartu, tabel, dan ekspor dengan filter periode yang sama. Tunjukkan hasil sebelum dan sesudah. Pertahankan demo lokal. Jalankan npm run verify dan laporkan perubahan, bukti, risiko serta pekerjaan yang belum diuji.
+
+## Prinsip kesederhanaan
+
+SIMANTA adalah Sistem Monitoring Data Pertanahan. Enam menu: Dashboard, Data Bidang, Monitoring, Laporan, Master Data, Pengaturan. Satu akun bersama mengakses seluruh fungsi; PIC bukan role login. Jangan membuat folder placeholder atau abstraksi sebelum diperlukan. Gunakan ulang query dan filter; pertahankan histori, cutoff WIB, dan ekspor seluruh subset. Typecheck termasuk dalam verify.
+
+Jalankan perintah dari direktori package.json (`landflow`). Kredensial bersama hanya dari lingkungan; wajib untuk DATABASE_URL. Jangan menganggap sesi memori siap produksi. Penghapusan hanya untuk kode/dependency yang terbukti tidak dipakai; jangan mengganti nama database/volume demi branding.

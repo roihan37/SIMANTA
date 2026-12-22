@@ -10,4 +10,4 @@
 | D05 | Dashboard rinci, shadcn/ui, perbandingan target dan laporan | Grafik periode berjalan, daftar hambatan, ekspor XLSX 19 kolom dan akses keyboard |
 | D06 | Uji penerimaan dan kesiapan operasional | Uji PostgreSQL asli, backup/restore, pemeriksaan akses dan persetujuan pemilik proses |
 
-D00 tersedia. D01 merupakan tugas berikutnya. Pertahankan API demo sampai uji kesetaraan berhasil. Rollback D01 dengan kembali ke endpoint demo dan menonaktifkan pemanggilan v1. Jangan menghapus data. Selesaikan D02 sebelum menyambungkan data aktual.
+D00 tersedia. Implementasi SIMANTA menambahkan enam menu, frontend TypeScript dan login akun bersama lokal; lihat simanta.md. D02 baru mencakup sesi lokal, belum kesiapan produksi atau administrasi PIC. D01 merupakan tugas berikutnya. Pertahankan API demo sampai uji kesetaraan berhasil. Rollback D01 dengan kembali ke endpoint demo dan menonaktifkan pemanggilan v1. Jangan menghapus data. Selesaikan D02 sebelum menyambungkan data aktual.
